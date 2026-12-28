@@ -32,7 +32,10 @@ class RunPythonTestCommand(sublime_plugin.TextCommand):
         command = [self.executable(settings)]
         for opt in self.get_test_options(settings):
             command.append(opt)
-        wdir = settings.get('working_dir', self.view.window().folders()[0])
+        wdir = settings.get('working_dir')
+        if not wdir:
+            folders = self.view.window().folders()
+            wdir = folders[0] if folders else os.path.dirname(self.view.file_name())
         for testname in self.get_test_selections(wdir):
             command.append(testname)
         return ' '.join(command), wdir
